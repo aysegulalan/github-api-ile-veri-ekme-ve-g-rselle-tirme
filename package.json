@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "homepage": "https://aysegulalan.github.io/github-api-ile-veri-ekme-ve-gorsellestirme",
+  "homepage": "https://aysegulalan.github.io/github-api-ile-veri-ekme-ve-g-rselle-tirme",
   "dependencies": {
     "axios": "^1.6.0",
     "react": "^18.0.0",
