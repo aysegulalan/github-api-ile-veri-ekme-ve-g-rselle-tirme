@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
-// https://vite.dev/config/
 export default defineConfig({
+  base: '/github-api-ile-veri-ekme-ve-g-rselle-tirme/',
   plugins: [react()],
 })
