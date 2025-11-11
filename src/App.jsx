@@ -11,22 +11,25 @@ function App() {
   const [error, setError] = useState("");
   const [showErrorModal, setShowErrorModal] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
+  const [reposList, setReposList] = useState([]); // Yeni eklenen state
 
   // ⚡ Hızlandırılmış handleSearch fonksiyonu
   const handleSearch = async (username) => {
     setHasSearched(true);
     setUser(null);
     setChartData([]);
+    setReposList([]); // listeyi temizle
 
     try {
-      // 1️⃣ Kullanıcı bilgisi öncelikli
+      // 1️⃣ Kullanıcı bilgisi
       const userRes = await axios.get(`https://api.github.com/users/${username}`);
-      setUser(userRes.data); // kullanıcı hemen gösterilir
+      setUser(userRes.data);
 
-      // 2️⃣ Repos verisi arka planda işlenir
+      // 2️⃣ Repos verisi
       const repoRes = await axios.get(`https://api.github.com/users/${username}/repos`);
-      const languageCount = {};
 
+      // Chart verisi
+      const languageCount = {};
       repoRes.data.forEach((repo) => {
         if (repo.language) {
           languageCount[repo.language] = (languageCount[repo.language] || 0) + 1;
@@ -37,13 +40,21 @@ function App() {
         name,
         value,
       }));
+      setChartData(chartReady);
 
-      setChartData(chartReady); // chart en son render edilir
+      // 3️⃣ Repo listesi (isim + link)
+      setReposList(
+        repoRes.data.map((repo) => ({
+          name: repo.name,
+          url: repo.html_url,
+        }))
+      );
     } catch (err) {
       setError("Kullanıcı bulunamadı veya API hatası!");
       setShowErrorModal(true);
       setUser(null);
       setChartData([]);
+      setReposList([]);
     }
   };
 
@@ -166,6 +177,31 @@ function App() {
             }}
           >
             <RepoChart key={theme} data={chartData} theme={theme} />
+          </div>
+        )}
+
+        {/* Yeni eklenen: Repo Listesi */}
+        {reposList.length > 0 && (
+          <div
+            className="card"
+            style={{
+              padding: "20px",
+              marginTop: "20px",
+              width: "100%",
+              maxWidth: "600px",
+              boxSizing: "border-box",
+            }}
+          >
+            <h2>Repo Listesi</h2>
+            <ul>
+              {reposList.map((repo) => (
+                <li key={repo.name}>
+                  <a href={repo.url} target="_blank" rel="noopener noreferrer">
+                    {repo.name}
+                  </a>
+                </li>
+              ))}
+            </ul>
           </div>
         )}
       </div>
